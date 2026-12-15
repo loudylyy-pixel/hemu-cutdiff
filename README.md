@@ -23,6 +23,8 @@ Local, dependency-free subtitle change lists for post-production. Compare two cu
 
 9 条旧字幕与 8 条新字幕共分为 9 组，5 组需核对，3 组仅调时，1 组未变。数字变化是核对项的子集。
 
+![新旧字幕示例中，台词由 6:30 改为 6:50，入点后移 450 毫秒、出点后移 250 毫秒。](figures/example.png)
+
 ## 命令行与二次开发
 
 需 Node.js 18 或更高版本。以下操作在项目目录运行，无需 npm install。
