@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>合幕改版清单｜免费对比两版 SRT / VTT 字幕，查找改词、删句和时码变化</title>
+<meta name="description" content="重剪后哪些字幕要返工？在本机比较同一语言的新旧两版 SRT、WebVTT，找出数字变化、增删、拆合、换序和调时。免费导出 CSV，无需注册，文件不上传。">
+<meta property="og:title" content="合幕改版清单 · 新旧字幕对比">
+<meta property="og:description" content="从删掉的镜头到改动的数字，给翻译和剪辑师一张带时码的返工清单。">
+<meta name="theme-color" content="#191633">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect fill='%23513BCE' width='64' height='64' rx='15'/%3E%3Cpath stroke='white' stroke-width='5' d='M10 17h24m6 0h13M10 27h17m6 0h20'/%3E%3Cpath stroke='%2392ffce' stroke-width='5' d='M10 38h11m6 0h26M10 48h29m6 0h8'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#1d1d36;--muted:#606379;--line:#dcdfea;--violet:#573dc4;--green:#006b58;--mono:"SFMono-Regular","Cascadia Code","Menlo",monospace;--bg:#f6f7fc}
+html{scroll-padding-top:26px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:.24rem}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #8576ff;outline-offset:3px}
+[hidden]{display:none!important}.wrap{width:min(1160px,91%);margin-inline:auto}.icon{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{background:#fff;border-bottom:1px solid #e5e6f0}.nav,.wordmark,nav,.intro,.helper,.actions,.metric,.legend,.toolbar,.tabs,.pager,.deskBtns,footer,.dlghead,.choice{display:flex;align-items:center}
+.nav,.intro,.helper,.toolbar,.pager,footer,.dlghead{justify-content:space-between}
+.nav{padding:15px 0;gap:18px}.wordmark{font-weight:750;font-size:1.25rem;letter-spacing:.03em;gap:10px}.wordmark:hover{text-decoration:none}.wordmark svg{width:38px;height:38px}.wordmark span{font-weight:530;font-size:1rem;border-left:1px solid #d5d6e8;padding-left:12px;color:#55586b}
+nav{gap:24px;font-size:.9375rem;font-weight:530}.topPro{background:#f1eeff;color:var(--violet);padding:7px 15px;border-radius:8px}
+.intro{gap:20px;padding:38px 0 24px;align-items:flex-end}
+h1,h2,p{margin:0}h1{font-size:clamp(1.85rem,3.45vw,2.65rem);font-weight:760;line-height:1.26;letter-spacing:-.045em}
+h1 span{color:var(--violet)}.intro p{margin-top:10px;color:#575b72;line-height:1.65}.privacy{display:flex;gap:6px;align-items:center;white-space:nowrap;font-weight:550;color:var(--green);font-size:.875rem;padding-bottom:3px}
+#files{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.slot{display:flex;gap:17px;align-items:center;background:#fff;min-width:0;text-align:left;border:1px solid #d4d7e6;border-radius:13px;padding:19px 22px;transition:background .16s,border-color .16s}
+.slot:hover,.slot.over{border-color:#7062dd;background:#f4f2ff}.slot .icon{margin-left:auto;width:25px;height:25px;color:#59577c}
+.version{display:inline-grid;place-items:center;width:3rem;height:3rem;border-radius:10px;color:#533bc6;background:#efebff;font-size:.9375rem;font-weight:700;flex:none}
+.slot:nth-child(2) .version{background:#dff6ee;color:#086555}
+.fileinfo{display:grid;gap:1px;min-width:0}.fileinfo b{font-weight:610;font-size:1.0625rem;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.fileinfo small{font-size:.875rem;color:var(--muted)}
+.helper{margin:10px 2px 19px;gap:8px 20px;font-size:.875rem;color:var(--muted)}.actions{gap:19px;white-space:nowrap;color:var(--violet);font-weight:550}
+.actions button:not(:disabled):hover,.pager button:not(:disabled):hover{text-decoration:underline}
+.err{border-radius:10px;padding:12px 16px;margin:.75rem 0;color:#922b10;background:#ffe7da;overflow-wrap:anywhere}
+.panel{border-radius:16px;box-shadow:0 5px 24px #29234c08,0 1px 2px #2823480b;border:1px solid var(--line);background:#fff;overflow:hidden}
+.metric{background:#201d40;background-image:radial-gradient(ellipse at 70% 130%,#403078 0,transparent 68%);color:white;padding:23px 27px;gap:32px;justify-content:space-between}
+.metric h2{font-size:1.5rem;line-height:1.36;margin-top:5px;font-weight:670;letter-spacing:-.02em}
+.eyebrow{font-size:.875rem;color:#d8d3f4}
+.rail{flex:1 1 auto;max-width:460px;min-width:80px}
+canvas{display:block;width:100%;height:39px}
+.legend{justify-content:flex-end;gap:19px;margin-top:5px;color:#e1e0f3;font-size:.8125rem}.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:'';width:11px;height:6px;border-radius:1.5px;background:#b2a3ff}.legend span:nth-child(2):before{background:#7fdfc1}.legend span:nth-child(3):before{background:#ffc27e}
+#export,.pro,.choice button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;white-space:nowrap;font-size:.9375rem;border-radius:9px;padding:11px 18px;color:#102c26;background:#9cf1d0}
+#export:not(:disabled):hover,.pro:hover{background:#c0ffe8;text-decoration:none}
+.toolbar{padding:13px 24px;gap:12px;flex-wrap:wrap}.tabs{gap:6px}
+.tabs button{font-size:.9375rem;font-weight:570;color:#565972;padding:7px 12px;border-radius:8px;white-space:nowrap}
+.tabs button b{font-weight:500;font-variant-numeric:tabular-nums;font-size:.875rem;margin-left:7px}.tabs button[aria-pressed=true]{background:#eeeaff;color:#5031bc}.tabs button:hover{color:var(--violet)}
+.search{position:relative;display:block}.search span{position:absolute;left:13px;top:12px;width:13px;height:13px;border:1.7px solid #767994;border-radius:100%}.search span:after{position:absolute;content:"";width:6px;height:2px;background:#767994;transform:rotate(45deg);left:8px;top:10px;border-radius:2px}
+.search input{border:1px solid #dcdeea;border-radius:9px;background:#fbfcff;height:39px;width:230px;font-size:.9375rem;padding:6px 11px 6px 38px}
+input::placeholder{color:#686d85}
+.row{display:grid;grid-template-columns:112px 1fr 1fr .74fr;align-items:start;gap:22px;padding:19px 26px;border-top:1px solid #e6e7ef}
+.tablehead{font-weight:570;background:#f7f8fd;color:#60647c;font-size:.875rem;padding-block:10px}
+.line{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.56}.line time{white-space:normal;display:block;font:500 .8125rem/1.5 var(--mono);color:#60647b;margin:0 0 5px;letter-spacing:-.02em}
+.line small{font-weight:700}.line .pre{display:none}
+.mark{background:#fee9ce;color:#904302;border-radius:3px;padding:0 2px}
+.rev{font-size:.875rem;line-height:1.7;color:#595c72}.rev code{font: .875rem var(--mono)}
+.kind{justify-self:start;display:inline-flex;background:#f0edff;color:#563bb4;padding:4px 9px;border-radius:7px;font-size:.875rem;font-weight:640}
+.kind.digits,.kind.uncertain{background:#fff0d8;color:#9a4a00}.kind.removed{background:#ffe9ea;color:#a23449}.kind.added{background:#def8ee;color:#00644e}.kind.same,.kind.shift{background:#edf1f7;color:#4f5870}
+.pager{padding:13px 25px;font-size:.875rem;color:var(--muted);border-top:1px solid var(--line)}.pager button{padding:5px 13px;color:var(--violet)}
+.empty{padding:47px 20px;text-align:center;color:#5b6078;font-size:1rem}.empty button{color:var(--violet);display:block;margin:12px auto 0}
+.explain,.desk{display:grid;grid-template-columns:.7fr 1.3fr;gap:38px;align-items:start;margin-block:62px}
+.explain h2,.desk h2{font-size:1.7rem;line-height:1.42;letter-spacing:-.035em}
+details{border-top:1px solid #d6d8e7;padding:17px 0}details:last-child{border-bottom:1px solid #d6d8e7}
+summary{cursor:pointer;font-weight:630}details p{margin:10px 15px 0 0;line-height:1.8;color:#555a71}
+.desk{grid-template-columns:1fr 1fr;align-items:center;padding:36px 39px;margin-bottom:18px;border-radius:16px;background:#211d40;color:#fff}.desk .eyebrow{color:#abf3d5}
+.desk p{line-height:1.8;margin:14px 0 22px;color:#e3e0fa}.desk h2{margin-top:10px;font-size:1.86rem}
+.deskBtns{gap:19px;flex-wrap:wrap;font-size:.9375rem}.lesson{display:grid;gap:12px}.lesson a{display:flex;align-items:center;justify-content:center;gap:9px;color:#d9d6ff;font-weight:550}.lesson video{display:block;width:100%;border-radius:11px;background:#15142e;aspect-ratio:16/9;border:1px solid #ffffff33;object-fit:contain}
+footer{gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.875rem;margin:22px auto;padding:15px 0 18px}.child{border-left:1px solid #d0d0df;margin-left:9px;padding-left:12px}
+dialog{width:min(92vw,430px);color:var(--ink);border-radius:18px;border:0;padding:26px;box-shadow:0 15px 90px #16163233}dialog::backdrop{background:#15132c77}
+dialog h2{font-size:1.375rem}dialog p{margin:14px 0;color:#505269}.choice{gap:12px;margin-top:16px}.choice button{flex:1;background:#edeafa;color:var(--violet);padding:12px 9px}.choice button:nth-child(2){background:var(--violet);color:white}#dismiss{font-size:1.5rem;padding:0 8px}dialog p:last-child{font-size:.875rem;margin-bottom:0}
+@media(max-width:970px){.metric{gap:20px}.rail{max-width:32%}.row{grid-template-columns:91px 1fr 1fr .72fr;gap:15px}.privacy{display:none}.toolbar{padding:12px 16px}.tabs button{padding:7px 9px}.search input{width:190px}.desk{gap:20px;padding:28px}.line time{font-size:.8rem}.deskBtns{gap:12px}.desk h2{font-size:1.55rem}}
+@media(max-width:780px){.wrap{width:92%}.intro{padding-top:28px}.intro p{margin-top:9px}.row{padding-inline:18px}.metric{padding:19px 20px}.metric h2{font-size:1.25rem}.slot{flex-wrap:nowrap;gap:10px;padding:14px}.slot .icon{display:none}.version{width:39px;height:39px}.helper{flex-wrap:wrap}.fileinfo b{font-size:1rem}.guideLink{display:none}.tabs{gap:0;flex-wrap:wrap}.search,.search input{width:100%}.row{grid-template-columns:84px 1fr 1fr}.tablehead span:last-child{display:none}.rev{grid-column:2/4}.explain,.desk{grid-template-columns:1fr;gap:18px;margin-block:34px}.desk{padding:24px}.line time{overflow-wrap:anywhere}.deskBtns{gap:18px}}
+@media(max-width:620px){.nav{padding-block:11px;gap:5px}.wordmark{font-size:1.125rem;gap:6px}.wordmark svg{width:31px;height:31px}.wordmark span{padding-left:7px;font-size:.875rem;letter-spacing:0}.nav nav{font-size:.875rem;gap:13px}.topPro{padding:6px 9px}
+.intro{padding:24px 0 18px}.intro p{font-size:1rem}.intro h1{font-size:clamp(1.52rem,6.1vw,2rem);letter-spacing:-.055em}
+.privacy{display:none}#files{gap:9px}.slot{padding:13px 12px;flex-direction:column;align-items:start;gap:8px}.fileinfo{max-width:100%;gap:5px}.fileinfo b{font-size:.9375rem}.fileinfo small{font-size:.875rem;line-height:1.45}.slot .version{width:auto;height:auto;padding:3px 8px;font-size:.875rem;border-radius:6px}
+.helper{margin:10px 1px 15px;gap:6px}.actions{gap:20px}.metric{gap:11px;padding:16px 15px}.metric h2{font-size:1.15rem;margin-top:4px}.rail{display:none}.eyebrow{font-size:.875rem}
+#export{padding:10px 12px;font-size:.875rem}.toolbar{padding:12px 12px 14px;gap:9px}.tabs{width:100%;justify-content:space-between}.tabs button{font-size:.875rem;padding:7px 6px}.tabs button b{margin-left:4px;font-size:.8125rem}
+.row{display:grid;grid-template-columns:1fr;gap:10px;padding:17px 16px}.tablehead{display:none}.rev{grid-column:auto;background:#f6f7fc;border-radius:7px;padding:8px 11px}.line .pre{display:inline;padding-right:5px;font-size:.875rem;color:#4b4492}.line time{font-size:.8125rem}.line:nth-child(3) .pre{color:#00644e}.pager{padding:10px 14px;flex-wrap:wrap;gap:8px}.pager button{padding-inline:7px}.explain h2{font-size:1.4rem}.desk{padding:23px 18px}.desk h2{font-size:1.5rem}.deskBtns{gap:10px}.deskBtns a{font-size:.875rem}.pro{padding-inline:14px}.child{display:block;border:0;margin:0;padding:0}
+}
+@media(max-width:390px){.wordmark span{display:none}.metric h2{font-size:1.05rem}.tabs button{padding-inline:5px}.tabs button b{display:none}.deskBtns{gap:13px}.nav nav{gap:10px}.choice{flex-wrap:wrap}.choice button{min-width:125px}.intro h1{font-size:1.45rem}}.codeSample{min-width:0}.codeSample pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8f6dc;font: .86rem/2 var(--mono);border-radius:10px;background:#15132a;padding:18px}.codeSample a{font-size:.9375rem;color:#e0dbff}</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="load" viewBox="0 0 24 24"><path d="M4 4h7l2 3h6c1 0 2 1 2 2v1H8L4 20H2V6c0-1 1-2 2-2ZM4 20h15l3-10"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H5V3ZM14 3v6h5M8.5 13h7M8.5 17h7"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+ <symbol id="movie" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol>
+</svg>
+<header><div class="wrap nav">
+ <a class="wordmark" href="#start" aria-label="合幕改版清单首页"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#6046df" width="40" height="40" rx="11"/><path fill="none" stroke="white" stroke-width="3" stroke-linecap="round" d="M8 11h14m6 0h4M8 17h7m6 0h11"/><path fill="none" stroke="#a2f5ce" stroke-width="3" stroke-linecap="round" d="M8 24h4m6 0h14M8 30h16m6 0h2"/></svg> 合幕 <span>改版清单</span></a>
+ <nav><a href="#guide" class="guideLink">使用说明</a><a href="https://github.com/loudylyy-pixel/hemu-cutdiff" target="_blank" rel="noopener">源代码</a><a href="#desk" class="topPro">离线与命令行</a></nav>
+</div></header>
+<main id="start">
+ <section class="intro wrap">
+  <div><h1>重剪之后，<span>哪几句要改？</span></h1><p>放入同一语言的新旧字幕，找出改词、拆合和数字变化。只调了时间的台词会单独列出。</p></div>
+  <div class="privacy"><svg class="icon"><use href="#lock"/></svg>本机处理 · 免费免登录</div>
+ </section>
+ <section class="wrap" aria-label="字幕对比">
+ <div id="files">
+  <button class="slot" id="slot0" aria-label="选择旧版字幕"><span class="version">旧版</span><span class="fileinfo"><b id="name0">点击选文件</b><small id="desc0">SRT / VTT</small></span><svg class="icon"><use href="#load"/></svg></button>
+  <button class="slot" id="slot1" aria-label="选择新版字幕"><span class="version">新版</span><span class="fileinfo"><b id="name1">点击选文件</b><small id="desc1">SRT / VTT</small></span><svg class="icon"><use href="#load"/></svg></button>
+  <input id="file0" type="file" accept=".srt,.vtt" hidden><input id="file1" type="file" accept=".srt,.vtt" hidden>
+ </div>
+ <div class="helper"><div id="tip" role="status"></div><div class="actions"><button id="swap">交换版本</button><button id="sample">看示例</button><button id="clear">清空</button></div></div>
+ <div class="err" id="error" role="alert" hidden></div>
+ <div class="panel" id="results">
+  <div class="metric"><div><div class="eyebrow" id="mode">《清晨的电车》示例</div><h2 id="summary" aria-live="polite">等待字幕</h2></div><div class="rail" aria-label="新旧时间变化"><canvas id="strip" role="img" aria-label="旧版和新版片段的时间轴，橙色表示需要人工复核"></canvas><div class="legend"><span>旧版</span><span>新版</span><span>需核对</span></div></div>
+   <button id="export"><svg class="icon"><use href="#download"/></svg>导出清单</button>
+  </div>
+  <div class="toolbar"><div id="filters" class="tabs" role="group" aria-label="查看范围"><button data-type="review">需核对</button><button data-type="number">数字变化</button><button data-type="time">仅调时</button><button data-type="all">全部</button></div>
+   <label class="search"><span aria-hidden="true"></span><input id="term" type="search" aria-label="在两个版本中搜索" placeholder="搜索两版台词"></label></div>
+  <div class="tablehead row"><span>变化</span><span>旧版字幕</span><span>新版字幕</span><span>核对建议</span></div>
+  <div id="rows"></div>
+  <div class="pager"><span id="counter"></span><div><button id="previous">上一页</button><button id="next">下一页</button></div></div>
+ </div>
+ </section>
+ <section id="guide" class="wrap explain">
+  <h2>怎么读这份清单？</h2>
+  <div><details open><summary>哪几处应当先交给译者？</summary><p>先看“数字变化”和“改词”，尤其是金额、日期、数量。拆句和合句要检查译文断点。两个版本都出现过的短句可能有多种对应关系，“重复待认”会分开显示两侧原句，避免把同一句“好”随意配给另一个镜头。</p></details>
+  <details><summary>哪些差异可能漏掉？</summary><p>工具根据字幕正文比较，无法理解画面和语义。每次最多试配连续三条拆合句，相似文本只做候选。改动很大的句子会以两条独有记录出现。数字提示面向阿拉伯数字，无法识别所有数字写法。旧版独有的条目列在清单最后。</p></details>
+  <details><summary>能把中文和英文放进来对轴吗？</summary><p>请比较两份同语言、同一条字幕轨的不同剪辑版本。不同语言需要另用时间轴对齐工具。</p></details>
+  <details><summary>格式和隐私有什么限制？</summary><p>支持 SRT 和 WebVTT 纯文本，每版最多 12,000 条、8 MB。建议 UTF-8，也支持带 BOM 的 UTF-16 和部分 GB18030。忽略样式和位置。字幕只在当前页面内处理，刷新或清空后需重新选择。导出的 CSV 含原文，分享前请检查文件内容。</p></details></div>
+ </section>
+ <section id="desk" class="wrap desk"><div>
+  <span class="eyebrow">开源项目 · MIT 许可</span>
+  <h2>一次看懂两份字幕的变化</h2>
+  <p>用自带的两份短字幕练习筛选和导出。想接到自己的剪辑流程里，也可以在命令行导出 JSON。</p>
+  <div class="deskBtns"><a class="pro" href="https://github.com/loudylyy-pixel/hemu-cutdiff/releases/latest/download/hemu-cutdiff.html">下载离线 HTML</a><a href="https://github.com/loudylyy-pixel/hemu-cutdiff/tree/main/examples" target="_blank" rel="noopener">查看示例 SRT</a></div>
+ </div>
+ <div class="codeSample"><div class="eyebrow">命令行 · Node.js 18 或更新版本</div><pre><code>node cli.js old.srt new.srt &gt; report.csv
+node cli.js old.srt new.srt --json &gt; report.json</code></pre>
+ <a href="https://github.com/loudylyy-pixel/hemu-cutdiff#readme" target="_blank" rel="noopener">阅读参数和字段说明 →</a></div></section>
+ <footer class="wrap"><span>棱栈工具社 · 合幕改版清单 <span class="child">使用 AI 辅助开发</span></span>
+ <nav><a href="https://github.com/loudylyy-pixel/hemu-cutdiff/issues/new" rel="noopener" target="_blank">反馈问题</a><a href="https://github.com/loudylyy-pixel/hemu-cutdiff/blob/main/LICENSE">开源许可</a></nav></footer>
+</main>
+<dialog id="outdialog">
+ <form method="dialog"><div class="dlghead"><h2>导出清单</h2><button aria-label="关闭" id="dismiss">×</button></div></form>
+ <p id="prompt"></p>
+ <div class="choice"><button id="current">仅当前筛选</button><button id="entire">全部记录</button></div>
+ <p>CSV 包含两版台词、时码、差异和复核标记。双击打开若乱码，请在表格软件中选择 UTF-8 导入。</p>
+</dialog>
+<noscript>请启用浏览器 JavaScript 以在本机计算差异。</noscript>
+<script>(function(){
+'use strict';
+// Plain text, SRT and WebVTT. Times are integer milliseconds.
+const MAX_LINES = 12000;
+const MAX_BYTES = 8 * 1024 * 1024;
+
+function decode(buffer) {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.byteLength > MAX_BYTES) throw Error('每个字幕文件不得超过 8 MB。');
+  let encoding;
+  if (bytes[0] === 255 && bytes[1] === 254) encoding = 'utf-16le';
+  if (bytes[0] === 254 && bytes[1] === 255) encoding = 'utf-16be';
+  for (const enc of (encoding ? [encoding] : ['utf-8','gb18030'])) {
+    try { return new TextDecoder(enc,{fatal:true}).decode(bytes); } catch {}
+  }
+  throw Error('无法识别编码，请将字幕另存为 UTF-8 后再试。');
+}
+
+function time(token) {
+  const m = token.match(/^(?:(\d{1,4}):)?([0-5]?\d):([0-5]?\d)(?:[.,](\d{1,3}))?$/);
+  if (!m) return NaN;
+  return ((Number(m[1] || 0)*60 + +m[2])*60 + +m[3])*1000 + Number((m[4] || '').padEnd(3,'0'));
+}
+
+function stamp(n) {
+  const pad = (n,size=2) => String(n).padStart(size,'0');
+  return pad(Math.floor(n/3600000))+':'+pad(Math.floor(n/60000)%60)+':'+pad(Math.floor(n/1000)%60)+'.'+pad(n%1000,3);
+}
+
+function plain(s) {
+  return s.replace(/<\/?(?:b|i|u|font|v|c|lang|ruby|rt)(?:[\s.][^>\n]*)?>|<[\d:.]+>|\{\\[^}\n]*\}/ig,'')
+    .replace(/&(amp|gt|lt|nbsp);/g, (_,n) => ({amp:'&',lt:'<',gt:'>',nbsp:' '})[n]).trim();
+}
+
+function parse(raw) {
+  if (raw.includes('\0') || raw.length > MAX_BYTES) throw Error('请选择 8 MB 以内的纯文本 SRT 或 VTT 文件。');
+  const lines = raw.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/);
+  const vtt = /^WEBVTT(?:\s|$)/.test(lines[0].trim());
+  let i = 0;
+  const rows = [];
+  const skip = () => { while (i < lines.length && lines[i].trim()) ++i; };
+  if (vtt) {
+    ++i;
+    while (i < lines.length && lines[i].trim() && !lines[i].includes('-->')) ++i;
+  }
+  while (i < lines.length) {
+    if (!lines[i].trim()) { ++i; continue; }
+    if (vtt && /^(NOTE|STYLE|REGION)(?:\s|$)/.test(lines[i])) { skip(); continue; }
+    let id;
+    if (!lines[i].includes('-->') && lines[i+1]?.includes('-->') && (vtt || /^\d+$/.test(lines[i].trim()))) {
+      id = lines[i++].trim();
+    }
+    const t = lines[i].trim().match(/^(\S+?)\s*-->\s*(\S+)(?:[ \t]+.*)?$/);
+    if (!t || !(time(t[1])>=0 && time(t[2])>time(t[1]))) {
+      throw Error('第 '+(i+1)+' 行不是有效的起止时间，请核对。');
+    }
+    const start = ++i;
+    const text = [];
+    while (i < lines.length && lines[i].trim() && !lines[i].includes('-->')) {
+      if (/^\d+$/.test(lines[i].trim()) && lines[i+1]?.includes('-->')) {
+        if (text.length) break;
+        if (!vtt && id!==undefined && Number(lines[i])===Number(id)+1) {
+          throw Error('第 '+(i+1)+' 行可能是下一条编号，请在纯数字正文后留一空行，或补全上条正文。');
+        }
+      }
+      text.push(lines[i++].trim());
+    }
+    const content = plain(text.join('\n'));
+    if (!content) throw Error('第 '+start+' 行时间码之后没有正文。');
+    if (rows.length >= MAX_LINES) throw Error('每份最多 12,000 条，请分段处理。');
+    rows.push({s:time(t[1]), e:time(t[2]), text:content});
+  }
+  if (!rows.length) throw Error('未读到字幕，请检查 SRT 或 VTT 文件。');
+  return rows;
+}
+
+
+
+const labels = {
+  same:'未变', shift:'调时', moved:'换序', layout:'排版', edit:'改词', digits:'数字变化',
+  join:'合句', split:'拆句', added:'新版独有', removed:'旧版独有', uncertain:'重复待认'
+};
+const normalized = s => s.normalize('NFC').replace(/\s+/gu,' ').trim();
+const numbers = s => s.normalize('NFKC').match(/[+−-]?\d+(?:[.,]\d+)*%?/gu) || [];
+const shape = s => s.normalize('NFKC').replace(/[+−-]?\d+(?:[.,]\d+)*%?/gu,'#');
+const compressed = s => s.replace(/\s+/gu,'');
+const has = (map,key) => map.get(key)?.length || 0;
+function indexOfKeys(keys) {
+  const map = new Map();
+  keys.forEach((s,i) => {
+    if (!s) return;
+    if (!map.has(s)) map.set(s,[]);
+    map.get(s).push(i);
+  });
+  return map;
+}
+function grams(key) {
+  const t = Array.from(compressed(key).toLowerCase());
+  const set = new Set();
+  for (let i=1; i<t.length; i++) set.add(t[i-1]+t[i]);
+  return set;
+}
+function overlap(a,b) {
+  if (!a.size || !b.size) return 0;
+  let intersection = 0;
+  for (const p of a) if (b.has(p)) ++intersection;
+  return 2*intersection/(a.size+b.size);
+}
+
+// Mark one minimal set of order changes among exact anchors. Absolute times
+// can shift after a cut, and must never be used to break a text tie.
+function ordered(links) {
+  const seq = links.filter(Boolean);
+  const tails=[], stored=[], prev=[];
+  for (let i=0; i<seq.length; ++i) {
+    let l=0,r=tails.length;
+    while (l<r) {
+      const m=(l+r)>>1;
+      if (tails[m]<seq[i].i) l=m+1; else r=m;
+    }
+    prev[i]=l?stored[l-1]:-1;
+    stored[l]=i;
+    tails[l]=seq[i].i;
+  }
+  const chosen=new Set();
+  for (let k=stored.at(-1);k>=0;k=prev[k]) chosen.add(seq[k]);
+  return chosen;
+}
+
+function candidates(keys,taken,one,two) {
+  const result=[];
+  for (let i=0; i<keys.length; i++) {
+    if (taken[i]) continue;
+    let txt=compressed(keys[i]);
+    for (let len=2; len<=3 && i+len<=keys.length; ++len) {
+      if (taken[i+len-1]) break;
+      txt+=compressed(keys[i+len-1]);
+      if (txt.length>=4 && txt.length<=1000 && has(one,txt)===1 && !has(two,txt)) {
+        result.push({i,len,j:one.get(txt)[0]});
+      }
+    }
+  }
+  // Reject duplicate candidates for the same whole line or any overlapping
+  // fragment. "A BC" and "AB C" could otherwise eat a neighbouring edit.
+  const countPart=new Map(),countWhole=new Map();
+  const add=(map,x)=>map.set(x,(map.get(x)||0)+1);
+  for(const p of result){
+    add(countWhole,p.j);
+    for(let a=0;a<p.len;a++)add(countPart,p.i+a);
+  }
+  return result.filter(p=>{
+    if(countWhole.get(p.j)>1) return false;
+    for(let a=0;a<p.len;a++) if(countPart.get(p.i+a)>1) return false;
+    return true;
+  });
+}
+
+function compare(before,after) {
+  for (const track of [before,after]) {
+    if (!Array.isArray(track) || track.length>MAX_LINES) throw Error('每版最多 12,000 条。');
+    if (track.some(r=>!r || typeof r.text!=='string' || !r.text.trim() || !Number.isSafeInteger(r.s) ||
+      !Number.isSafeInteger(r.e) || r.s<0 || r.s>=r.e)) throw Error('存在空白正文或无效时间。');
+  }
+  const a=before.map(r=>normalized(r.text)), b=after.map(r=>normalized(r.text));
+  const ai=indexOfKeys(a),bi=indexOfKeys(b);
+  const old=Array(a.length).fill(null),cur=Array(b.length).fill(null);
+  const moved=new Set();
+  const reserve=(i,j,ni,nj,type)=>{
+    if (old.slice(i,i+ni).some(Boolean) || cur.slice(j,j+nj).some(Boolean)) return;
+    const p={i,j,ni,nj,type};
+    old.fill(p,i,i+ni);
+    cur.fill(p,j,j+nj);
+  };
+  // Identical tracks need no work, even if lines contain repeated phrases.
+  if (a.length === b.length && before.every((x,k)=>x.s===after[k].s && x.e===after[k].e && x.text===after[k].text)) {
+    before.forEach((_,i)=>reserve(i,i,1,1,'exact'));
+  }
+  // On a recut keep repeats for review. Never pair by first occurrence.
+  for(const [key,positions] of ai) {
+    if(positions.length===1 && has(bi,key)===1) reserve(positions[0],bi.get(key)[0],1,1,'exact');
+  }
+  const monotonic=ordered(cur);
+  cur.forEach(p=>{if(p&&!monotonic.has(p))moved.add(p)});
+
+  const ac=indexOfKeys(a.map(compressed)), bc=indexOfKeys(b.map(compressed));
+  const joins=candidates(a,old,bc,ac),splits=candidates(b,cur,ac,bc);
+  for(const {i,j,len} of joins)reserve(i,j,len,1,'join');
+  for(const {i,j,len} of splits)reserve(j,i,1,len,'split');
+
+  // Numeric-template matches are still manual candidates, even if all the
+  // surrounding letters are equal. Counts, dates and signs matter.
+  const numA=indexOfKeys(a.map(shape)),numB=indexOfKeys(b.map(shape));
+  for(const [key,v] of numA){
+    if (!key.includes('#') || v.length!==1 || has(numB,key)!==1) continue;
+    const i=v[0],j=numB.get(key)[0];
+    if(!old[i]&&!cur[j]&&numbers(a[i]).join('|')!==numbers(b[j]).join('|'))reserve(i,j,1,1,'digits');
+  }
+  // A similarity hint needs a unique mutual best match in a short window
+  // around a known neighbour. This hint is never eligible for auto-apply.
+  const prev=new Int32Array(b.length).fill(-1),next=new Int32Array(b.length).fill(-1);
+  let edge=-1;
+  for(let j=0;j<b.length;j++){
+    if(cur[j])edge=j;
+    else if(edge!==-1&&j-edge<=6)prev[j]=cur[edge].i+cur[edge].ni-1+j-edge;
+  }
+  edge=-1;
+  for(let j=b.length-1;j>=0;j--){
+    if(cur[j])edge=j;
+    else if(edge!==-1&&edge-j<=6)next[j]=cur[edge].i-(edge-j);
+  }
+  const ambiguous=(key)=>has(ai,key)>1||has(bi,key)>1;
+  const optA=new Map(),optB=new Map(),cache=new Map();
+  function score(map,id,other,n){
+    const best=map.get(id);
+    if(!best||n>best.n)map.set(id,{other,n,second:best?.n||0});
+    else best.second=Math.max(best.second,n);
+  }
+  for(let j=0;j<b.length;j++){
+    if(cur[j]||ambiguous(b[j])||b[j].length>800)continue;
+    const near=new Set();
+    for(const at of [prev[j],next[j],j])if(at>=0){
+      for(let i=Math.max(0,at-2);i<=Math.min(a.length-1,at+2);i++)near.add(i);
+    }
+    const right=grams(b[j]);
+    for(const i of near){
+      if(old[i]||ambiguous(a[i])||a[i].length>800)continue;
+      if(!cache.has(i))cache.set(i,grams(a[i]));
+      const n=overlap(cache.get(i),right);
+      if(n>=.4){score(optA,i,j,n);score(optB,j,i,n)}
+    }
+  }
+  for (const [j,y] of optB) {
+    const x=optA.get(y.other);
+    if (x?.other===j && y.n>=.57 && y.n-y.second>=.12 && x.n-x.second>=.12) {
+      reserve(y.other,j,1,1,'edit');
+    }
+  }
+  const out=[];
+  function append(p) {
+    const {i,j,ni,nj,type}=p;
+    const left=before.slice(i,i+ni),right=after.slice(j,j+nj);
+    const from=left.map(r=>r.text).join('\n'),to=right.map(r=>r.text).join('\n');
+    const numeric=!!(ni&&nj&&numbers(from).join('|')!==numbers(to).join('|'));
+    const shift=ni&&nj?right[0].s-left[0].s:null;
+    let kind=type;
+    if(type==='exact'){
+      kind=moved.has(p)?'moved':from!==to?'layout':shift||left[0].e!==right[0].e?'shift':'same';
+    }else if(type==='edit'&&numeric)kind='digits';
+    const review=kind!=='shift'&&kind!=='same';
+    out.push({i:ni?i:null,j:nj?j:null,ni,nj,kind,review,numeric,shift,from,to,
+      startA:left[0]?.s??null,endA:left.at(-1)?.e??null,
+      startB:right[0]?.s??null,endB:right.at(-1)?.e??null});
+  }
+  for(let j=0;j<b.length;j++){
+    const p=cur[j];
+    if(p&&p.j===j)append(p);
+    if(!p)append({i:0,j,ni:0,nj:1,type:ambiguous(b[j])?'uncertain':'added'});
+  }
+  for(let i=0;i<a.length;i++)if(!old[i]){
+    append({i,j:0,ni:1,nj:0,type:ambiguous(a[i])?'uncertain':'removed'});
+  }
+  return out;
+}
+
+function range(i,n) {
+  return n?(String(i+1)+(n>1?'–'+String(i+n):'')):'';
+}
+function cell(value) {
+  let s=String(value??'');
+  if(/^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/u.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+function csv(rows) {
+  const time=t=>t==null?'':stamp(t);
+  const header=['核查项','需人工核对','数字差异','旧序号','新版序号','旧开始','旧结束','新版开始','新版结束','新起点减旧起点(ms)','旧文','新文'];
+  const data=rows.map(r=>[labels[r.kind],r.review?'是':'否',r.numeric?'是':'',range(r.i,r.ni),range(r.j,r.nj),
+    time(r.startA),time(r.endA),time(r.startB),time(r.endB),r.shift,r.from,r.to]);
+  return '\uFEFF'+[header,...data].map(row=>row.map(c=>typeof c==='number'?String(c):cell(c)).join(',')).join('\r\n')+'\r\n';
+}
+
+const cue=(s,e,text)=>({s,e,text});
+const oldCut=[
+ cue(1000,2800,'天刚亮，桥上就有了人。'),
+ cue(3000,5100,'第一班车 6:30 发车。'),
+ cue(5400,8200,'我们在下一个路口等。'),
+ cue(8600,10400,'镜头慢慢往左移，'),
+ cue(10500,12300,'带到路边的早餐摊。'),
+ cue(12800,14800,'今天的豆浆有点甜。'),
+ cue(15100,17100,'把声音留给这座城市。'),
+ cue(18500,20700,'等到红灯变绿。'),
+ cue(22200,24800,'最后，给清晨起个名字。')
+];
+const newCut=[
+ cue(1000,2800,'天刚亮，桥上就有了人。'),
+ cue(3450,5350,'第一班车 6:50 发车。'),
+ cue(5700,8000,'我们在下一个路口等。'),
+ cue(8450,12450,'镜头慢慢往左移，带到路边的早餐摊。'),
+ cue(13000,14900,'摊主朝我们挥了挥手。'),
+ cue(15000,17300,'把声音留给这座小城。'),
+ cue(17900,20000,'等到红灯变绿。'),
+ cue(21100,23700,'最后，给清晨起个名字。')
+];
+
+// Only text nodes hold file content. No remote assets or uploads.
+const el = id => document.getElementById(id);
+function piece(tag, klass='', text='') {
+  const out=document.createElement(tag);
+  if(klass)out.className=klass;
+  if(text)out.textContent=text;
+  return out;
+}
+const versions=['旧版','新版'];
+const filters={review:r=>r.review,number:r=>r.numeric,time:r=>r.kind==='shift',all:()=>true};
+const tabs=[...document.querySelectorAll('#filters button')];
+const buttons=tabs.map(t=>t.appendChild(piece('b')));
+const advice={
+  digits:'逐位核对数字、符号和单位，再改译文。',
+  moved:'在新镜头里确认说话人和上下文。',
+  layout:'核对换行、空格和屏幕断点。',
+  edit:'可能改了措辞。先确认是同一句，再改译文。',
+  join:'按新版的整句连读，删去多余断点。',
+  split:'对照新时码切开译文，检查每段阅读速度。',
+  added:'确认新增内容，或在旧版中找相近的台词。',
+  removed:'先核对是否删镜头，暂留旧译备查。',
+  uncertain:'有重复台词，请按画面认领对应句。',
+  same:'时码和正文一致。'
+};
+let pair=[null,null],records=[],visible=[],filter='review',page=0,example=false,epoch=0;
+const limit=20;
+const versionsRead=[0,0];
+const short=t=>stamp(t).replace(/^00:/,'');
+const hint=(value,same)=>value===0?same:(value<0?'提前 ':'推迟 ')+(Math.abs(value)/1000).toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' 秒';
+function side(record,i){
+  const {i:a,j:b,ni,nj,startA,startB,endA,endB,from,to}=record;
+  const [txt,s,e,k,n,opposite]=i?[to,startB,endB,b,nj,from]:[from,startA,endA,a,ni,to];
+  const div=piece('div','line');
+  const t=piece('time');
+  t.append(piece('span','pre',versions[i]));
+  if(!n){ t.append('—'); div.append(t);return div; }
+  t.append(piece('small','','#'+range(k,n)),' '+short(s)+' – '+short(e));
+  div.append(t);
+  if(!record.numeric){div.append(txt);return div;}
+  const other=numbers(opposite);
+  let cursor=0,slot=0;
+  for(const m of txt.matchAll(/[+\-−＋－]?[0-9０-９]+(?:[.．,，][0-9０-９]+)*[%％]?/gu)){
+    div.append(txt.slice(cursor,m.index));
+    if(m[0].normalize('NFKC')!==other[slot++])div.append(piece('mark','mark',m[0]));
+    else div.append(m[0]);
+    cursor=m.index+m[0].length;
+  }
+  div.append(txt.slice(cursor));
+  return div;
+}
+function render(){
+  const keyword=normalized(el('term').value).toLowerCase();
+  const matching=keyword?records.filter(r=>[r.from,r.to].some(s=>normalized(s).toLowerCase().includes(keyword))):records;
+  visible=matching.filter(filters[filter]);
+  tabs.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(b.dataset.type===filter));
+    buttons[i].textContent=matching.filter(filters[b.dataset.type]).length;
+  });
+  page=Math.max(0,Math.min(page,Math.ceil(visible.length/limit)-1));
+  const offset=page*limit,end=Math.min(offset+limit,visible.length);
+  const list=document.createDocumentFragment();
+  if(!visible.length) {
+    const msg=keyword?'当前筛选中没有匹配的台词。':filter==='review'?'没有需要核对的分组，可切换到“全部”复查原文。':'这个分类暂时没有记录。';
+    const state=piece('div','empty',msg),reset=piece('button','',keyword?'清除搜索':'查看全部');
+    reset.onclick=()=>{if(!keyword)filter='all';el('term').value='';page=0;render()};
+    state.append(reset);list.append(state);
+  }
+  for(const r of visible.slice(offset,end)){
+    const row=piece('article','row');
+    const text=r.kind==='shift'?'起点'+hint(r.shift,'不变')+'，终点'+hint(r.endB-r.endA,'不变')+'。':advice[r.kind];
+    row.append(piece('span','kind '+r.kind,labels[r.kind]),side(r,0),side(r,1),piece('div','rev',text));
+    list.append(row);
+  }
+  el('rows').replaceChildren(list);
+  el('counter').textContent=visible.length?'第 '+(offset+1)+'–'+end+' 组，共 '+visible.length+' 组':'共 0 组';
+  el('previous').disabled=offset===0;
+  el('next').disabled=end===visible.length;
+}
+function plot(){
+  const graph=el('strip');
+  const w=graph.clientWidth,h=graph.clientHeight;
+  if(!w||!h||!pair.every(Boolean))return;
+  const scale=Math.min(3,window.devicePixelRatio||1);
+  graph.width=w*scale;graph.height=h*scale;
+  const g=graph.getContext('2d');if(!g)return;
+  g.scale(scale,scale);
+  let max=1;
+  for(const item of pair)for(const c of item.track)max=Math.max(max,c.e);
+  const req=new Set();
+  for(const r of records)if(r.review){
+    for(let k=0;k<r.ni;k++)req.add(pair[0].track[r.i+k]);
+    for(let k=0;k<r.nj;k++)req.add(pair[1].track[r.j+k]);
+  }
+  for(let k=0;k<2;k++){
+    const y=k?22:3;
+    g.fillStyle='#ffffff17';g.fillRect(0,y,w,13);
+    for(const risk of [false,true])for(const c of pair[k].track){
+      if(req.has(c)!==risk)continue;
+      g.fillStyle=risk?'#ffc27e':k?'#7fdfc1':'#b2a3ff';
+      g.fillRect(c.s*w/max,y,Math.max(1,(c.e-c.s)*w/max-1),13);
+    }
+  }
+}
+function problem(message=''){
+  el('error').textContent=message;
+  el('error').hidden=!message;
+}
+function update(next,isSample){
+  const rows=next.every(Boolean)?compare(next[0].track,next[1].track):[];
+  pair=next;records=rows;example=isSample;visible=[];page=0;
+  problem();el('term').value='';
+  pair.forEach((item,i)=>{
+    const label=item?item.name:'选择'+versions[i]+'字幕';
+    el('name'+i).textContent=label;
+    el('slot'+i).title=item?('重新选择 · '+label):label;
+    el('desc'+i).textContent=item?item.track.length+' 条 · '+short(item.track.reduce((max,r)=>Math.max(max,r.e),0)):'SRT / VTT';
+  });
+  el('tip').textContent=example?'正在预览示例。选入自己的文件会同时清除两份示例。':
+    !pair.some(Boolean)?'分别点击或拖入新旧两版 SRT 或 VTT，所有计算在本机完成。':
+    !pair.every(Boolean)?'还差一份'+versions[pair[0]?1:0]+'字幕，选好后会自动对比。':'按新版顺序显示。没有匹配项的旧版台词放在最后。';
+  el('results').hidden=!records.length;
+  el('swap').disabled=!pair.some(Boolean);
+  el('clear').disabled=!pair.some(Boolean);
+  if(!records.length)return;
+  const review=records.filter(filters.review).length,numeric=records.filter(filters.number).length;
+  filter=review?'review':'all';
+  el('mode').textContent=(example?'《清晨的电车》示例':'本机对比')+' · 共 '+records.length+' 组';
+  el('summary').textContent=review?(review+' 组需核对，'+(numeric?numeric+' 组数字有变':'未检出数字变化')):
+    records.every(r=>r.kind==='same')?'时码和正文一致':'仅发现时码调整';
+  plot();render();
+}
+function demo(){
+  epoch++;
+  update([{name:'电车 · 初剪.srt',track:oldCut},{name:'电车 · 定剪.srt',track:newCut}],true);
+}
+async function accept(files,index){
+  if(!files.length)return;
+  const turn=epoch;
+  const affected=files.length===2?[0,1]:[index];
+  const tickets=affected.map(i=>++versionsRead[i]);
+  const current=()=>turn===epoch&&affected.every((v,k)=>tickets[k]===versionsRead[v]);
+  try{
+    if(files.length>2)throw Error('一次最多放入两份字幕。');
+    const result=await Promise.all(files.map(async f=>{
+      if(!/\.(srt|vtt)$/i.test(f.name))throw Error('请使用 .srt 或 .vtt 字幕。');
+      if(f.size>MAX_BYTES)throw Error('单个文件请控制在 8 MB 以内。');
+      try{return {name:f.name,track:parse(decode(await f.arrayBuffer()))};}
+      catch(err){throw Error(f.name+' 读取失败。'+err.message);}
+    }));
+    if(!current())return;
+    const next=example?[null,null]:pair.slice();
+    if(result.length===2)next.splice(0,2,...result);else next[index]=result[0];
+    update(next,false);
+    if(result.length===2)el('tip').textContent='两份字幕按拖入顺序载入。若顺序有误，请点“交换版本”。';
+  }catch(err){if(current())problem(err.message+' 原有内容未更改。');}
+}
+function download(items,scope){
+  if(!items.length)return;
+  const a=piece('a');
+  const url=URL.createObjectURL(new Blob([csv(items)],{type:'text/csv;charset=utf-8'}));
+  a.href=url;
+  a.download=pair[1].name.replace(/\.(srt|vtt)$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,48)+'-改版清单-'+scope+'.csv';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  el('outdialog').close();
+}
+for (const i of [0,1]) {
+  const target=el('slot'+i),file=el('file'+i);
+  target.onclick=()=>file.click();
+  file.onchange=()=>{const fs=[...file.files];file.value='';accept(fs,i)};
+  target.ondragover=e=>{e.preventDefault();target.classList.add('over')};
+  target.ondragleave=()=>target.classList.remove('over');
+  target.ondrop=e=>{e.preventDefault();target.classList.remove('over');accept([...e.dataTransfer.files],i)};
+}
+for (const k of ['dragover','drop'])window.addEventListener(k,e=>{
+  if(e.dataTransfer?.types.includes('Files'))e.preventDefault();
+});
+el('swap').onclick=()=>{epoch++;update([pair[1],pair[0]],example)};
+el('clear').onclick=()=>{epoch++;update([null,null],false);el('slot0').focus()};
+el('sample').onclick=demo;
+tabs.forEach(b=>b.onclick=()=>{filter=b.dataset.type;page=0;render()});
+el('term').oninput=()=>{page=0;render()};
+for(const direction of [-1,1])el(direction<0?'previous':'next').onclick=()=>{
+  page+=direction;render();el('filters').scrollIntoView({block:'start'});
+};
+el('export').onclick=()=>{
+  el('prompt').textContent='当前筛选 '+visible.length+' 组，包含其他页。全部记录共 '+records.length+' 组。';
+  el('current').disabled=!visible.length;
+  el('outdialog').showModal();
+};
+el('dismiss').onclick=e=>{e.preventDefault();el('outdialog').close()};
+el('current').onclick=()=>download(visible,'筛选');
+el('entire').onclick=()=>download(records,'全部');
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(plot).observe(el('strip'));
+else window.addEventListener('resize',plot);
+demo();
+})();
+</script>
+</body></html>
