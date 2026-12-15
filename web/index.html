@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>合幕改版清单｜免费对比两版 SRT / VTT 字幕，查找改词、删句和时码变化</title>
+<meta name="description" content="重剪后哪些字幕要返工？在本机比较同一语言的新旧两版 SRT、WebVTT，找出数字变化、增删、拆合、换序和调时。免费导出 CSV，无需注册，文件不上传。">
+<meta property="og:title" content="合幕改版清单 · 新旧字幕对比">
+<meta property="og:description" content="从删掉的镜头到改动的数字，给翻译和剪辑师一张带时码的返工清单。">
+<meta name="theme-color" content="#191633">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect fill='%23513BCE' width='64' height='64' rx='15'/%3E%3Cpath stroke='white' stroke-width='5' d='M10 17h24m6 0h13M10 27h17m6 0h20'/%3E%3Cpath stroke='%2392ffce' stroke-width='5' d='M10 38h11m6 0h26M10 48h29m6 0h8'/%3E%3C/svg%3E">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="load" viewBox="0 0 24 24"><path d="M4 4h7l2 3h6c1 0 2 1 2 2v1H8L4 20H2V6c0-1 1-2 2-2ZM4 20h15l3-10"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H5V3ZM14 3v6h5M8.5 13h7M8.5 17h7"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+ <symbol id="movie" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol>
+</svg>
+<header><div class="wrap nav">
+ <a class="wordmark" href="#start" aria-label="合幕改版清单首页"><svg viewBox="0 0 40 40" aria-hidden="true"><rect fill="#6046df" width="40" height="40" rx="11"/><path fill="none" stroke="white" stroke-width="3" stroke-linecap="round" d="M8 11h14m6 0h4M8 17h7m6 0h11"/><path fill="none" stroke="#a2f5ce" stroke-width="3" stroke-linecap="round" d="M8 24h4m6 0h14M8 30h16m6 0h2"/></svg> 合幕 <span>改版清单</span></a>
+ <nav><a href="#guide" class="guideLink">使用说明</a><a href="https://github.com/loudylyy-pixel/hemu-cutdiff" target="_blank" rel="noopener">源代码</a><a href="#desk" class="topPro">双语离线版</a></nav>
+</div></header>
+<main id="start">
+ <section class="intro wrap">
+  <div><h1>重剪之后，<span>哪几句要改？</span></h1><p>放入同一语言的新旧字幕，找出改词、拆合和数字变化。只调了时间的台词会单独列出。</p></div>
+  <div class="privacy"><svg class="icon"><use href="#lock"/></svg>本机处理 · 免费免登录</div>
+ </section>
+ <section class="wrap" aria-label="字幕对比">
+ <div id="files">
+  <button class="slot" id="slot0" aria-label="选择旧版字幕"><span class="version">旧版</span><span class="fileinfo"><b id="name0">点击选文件</b><small id="desc0">SRT / VTT</small></span><svg class="icon"><use href="#load"/></svg></button>
+  <button class="slot" id="slot1" aria-label="选择新版字幕"><span class="version">新版</span><span class="fileinfo"><b id="name1">点击选文件</b><small id="desc1">SRT / VTT</small></span><svg class="icon"><use href="#load"/></svg></button>
+  <input id="file0" type="file" accept=".srt,.vtt" hidden><input id="file1" type="file" accept=".srt,.vtt" hidden>
+ </div>
+ <div class="helper"><div id="tip" role="status"></div><div class="actions"><button id="swap">交换版本</button><button id="sample">看示例</button><button id="clear">清空</button></div></div>
+ <div class="err" id="error" role="alert" hidden></div>
+ <div class="panel" id="results">
+  <div class="metric"><div><div class="eyebrow" id="mode">《清晨的电车》示例</div><h2 id="summary" aria-live="polite">等待字幕</h2></div><div class="rail" aria-label="新旧时间变化"><canvas id="strip" role="img" aria-label="旧版和新版片段的时间轴，橙色表示需要人工复核"></canvas><div class="legend"><span>旧版</span><span>新版</span><span>需核对</span></div></div>
+   <button id="export"><svg class="icon"><use href="#download"/></svg>导出清单</button>
+  </div>
+  <div class="toolbar"><div id="filters" class="tabs" role="group" aria-label="查看范围"><button data-type="review">需核对</button><button data-type="number">数字变化</button><button data-type="time">仅调时</button><button data-type="all">全部</button></div>
+   <label class="search"><span aria-hidden="true"></span><input id="term" type="search" aria-label="在两个版本中搜索" placeholder="搜索两版台词"></label></div>
+  <div class="tablehead row"><span>变化</span><span>旧版字幕</span><span>新版字幕</span><span>核对建议</span></div>
+  <div id="rows"></div>
+  <div class="pager"><span id="counter"></span><div><button id="previous">上一页</button><button id="next">下一页</button></div></div>
+ </div>
+ </section>
+ <section id="guide" class="wrap explain">
+  <h2>怎么读这份清单？</h2>
+  <div><details open><summary>哪几处应当先交给译者？</summary><p>先看“数字变化”和“改词”，尤其是金额、日期、数量。拆句和合句要检查译文断点。两个版本都出现过的短句可能有多种对应关系，“重复待认”会分开显示两侧原句，避免把同一句“好”随意配给另一个镜头。</p></details>
+  <details><summary>哪些差异可能漏掉？</summary><p>工具根据字幕正文比较，无法理解画面和语义。每次最多试配连续三条拆合句，相似文本只做候选。改动很大的句子会以两条独有记录出现。数字提示面向阿拉伯数字，无法识别所有数字写法。旧版独有的条目列在清单最后。</p></details>
+  <details><summary>能把中文和英文放进来对轴吗？</summary><p>请比较两份同语言、同一条字幕轨的不同剪辑版本。若要把两种语言对齐到同一版视频，可看下方的时间轴演示。</p></details>
+  <details><summary>格式和隐私有什么限制？</summary><p>支持 SRT 和 WebVTT 纯文本，每版最多 12,000 条、8 MB。建议 UTF-8，也支持带 BOM 的 UTF-16 和部分 GB18030。忽略样式和位置。字幕只在当前页面内处理，刷新或清空后需重新选择。导出的 CSV 含原文，分享前请检查文件内容。</p></details></div>
+ </section>
+ <section id="desk" class="wrap desk"><div>
+  <span class="eyebrow">棱栈工具社 · 自研付费软件</span>
+  <h2>一份中文，一份英文，<br>怎样合并才不串句？</h2>
+  <p>合幕离线版按时间匹配已有译文，保留单边字幕。可校准逐渐漂移的时间轴，也能按集打包双语字幕、分轨字幕和校对表。供电脑使用，无自动翻译或语音识别。</p>
+  <div class="deskBtns"><a class="pro" target="_blank" rel="noopener" href="https://xiaostarfire.com/creators/lengzhan-tools/products/hemu-srt/">查看离线版 · ¥19.90</a><a target="_blank" rel="noopener" href="https://www.xiaostarfire.cn/creators/lengzhan-tools/products/hemu-srt/">国内备用入口</a></div>
+ </div><div class="lesson"><!--LESSON--><a href="https://www.bilibili.com/video/BV1e7UAzME8f/" rel="noopener" target="_blank"><svg class="icon"><use href="#movie"/></svg>在 B 站看 48 秒校准演示</a></div></section>
+ <footer class="wrap"><span>棱栈工具社 · 合幕改版清单 <span class="child">使用 AI 辅助开发</span></span>
+ <nav><a href="https://github.com/loudylyy-pixel/hemu-cutdiff/issues/new" rel="noopener" target="_blank">反馈问题</a><a href="https://xiaostarfire.com/creators/lengzhan-tools/" target="_blank" rel="noopener">浏览店铺</a></nav></footer>
+</main>
+<dialog id="outdialog">
+ <form method="dialog"><div class="dlghead"><h2>导出清单</h2><button aria-label="关闭" id="dismiss">×</button></div></form>
+ <p id="prompt"></p>
+ <div class="choice"><button id="current">仅当前筛选</button><button id="entire">全部记录</button></div>
+ <p>CSV 包含两版台词、时码、差异和复核标记。双击打开若乱码，请在表格软件中选择 UTF-8 导入。</p>
+</dialog>
+<noscript>请启用浏览器 JavaScript 以在本机计算差异。</noscript>
+<script>/*SCRIPT*/</script>
+</body></html>
